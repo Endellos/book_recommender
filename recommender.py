@@ -1,10 +1,14 @@
 import pandas as pd
 from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.preprocessing import MinMaxScaler
+from sklearn.neighbors import NearestNeighbors
+from sklearn.preprocessing import MinMaxScaler, MultiLabelBinarizer, OneHotEncoder
 from sklearn.metrics.pairwise import cosine_similarity
 
 # Load the dataset (Replace this with your full dataset)
 data = pd.read_csv('data.csv')
+
+# add data exploration and graphs
+
 
 # Fill NaN values with appropriate defaults
 data['description'] = data['description'].fillna('')  # Empty string for text
@@ -20,15 +24,15 @@ data['ratings_count'] = data['ratings_count'].fillna(0)  # Default value for num
 tfidf_description = TfidfVectorizer(stop_words='english', max_features=5000)
 description_matrix = tfidf_description.fit_transform(data['description'])
 
-# TF-IDF for 'categories'
-tfidf_categories = TfidfVectorizer(stop_words='english')
-categories_matrix = tfidf_categories.fit_transform(data['categories'])
+# MultiLabelBinarizer for 'authors'
+# Split authors by ';' and binarize them because a book can have multiple authors
+mlb_authors = MultiLabelBinarizer()
+authors_matrix = mlb_authors.fit_transform(data['authors'].str.split(';'))
 
-# TF-IDF for 'authors'
-tfidf_authors = TfidfVectorizer(stop_words='english')
-authors_matrix = tfidf_authors.fit_transform(data['authors'])
-
-# ---------------------------------------------
+# One-Hot Encoding for 'categories'
+# because a book has only one category
+encoder_categories = OneHotEncoder(sparse_output=False)
+categories_matrix = encoder_categories.fit_transform(data[['categories']])
 # 2. Normalize Numerical Fields
 # ---------------------------------------------
 # Normalize numerical fields (scale between 0 and 1)
@@ -42,6 +46,7 @@ numerical_features = scaler.fit_transform(data[['average_rating', 'ratings_count
 similarity_description = cosine_similarity(description_matrix)
 similarity_categories = cosine_similarity(categories_matrix)
 similarity_authors = cosine_similarity(authors_matrix)
+# ?
 similarity_numerical = cosine_similarity(numerical_features)
 
 # ---------------------------------------------
@@ -94,8 +99,11 @@ def recommend_books_by_title(title, similarity_matrix, data, top_n=5):
 # 7. Example Usage
 # ---------------------------------------------
 # Input book title and number of recommendations
-input_title = "Death in the Clouds"  # Replace with any book title
-top_n = 10  # Number of recommendations
+input_title = "The Hobbit, Or, There and Back Again"  # Replace with any book title
+# input_title = "Data Structures and Algorithms in Java"
+# input_title = "The Hitchhiker's Guide to the Galaxy"
+# input_title = "A Clash of Kings"
+top_n = 5  # Number of recommendations
 
 # Get recommendations
 recommendations = recommend_books_by_title(input_title, final_similarity, data, top_n=top_n)
