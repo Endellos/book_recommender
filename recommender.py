@@ -47,25 +47,25 @@ similarity_description = cosine_similarity(description_matrix)
 similarity_categories = cosine_similarity(categories_matrix)
 similarity_authors = cosine_similarity(authors_matrix)
 # ?
-similarity_numerical = cosine_similarity(numerical_features)
+# similarity_numerical = cosine_similarity(numerical_features)
 
 # ---------------------------------------------
 # 4. Combine Similarities with Weights
 # ---------------------------------------------
 # Define weights for each feature
 weights = {
-    'description': 0.5,
+    'description': 0.6,
     'categories': 0.2,
-    'authors': 0.2,
-    'numerical': 0.1
+    'authors': 0.2
+    # 'numerical': 0.1
 }
 
 # Weighted combination of similarities
 final_similarity = (
         weights['description'] * similarity_description +
         weights['categories'] * similarity_categories +
-        weights['authors'] * similarity_authors +
-        weights['numerical'] * similarity_numerical
+        weights['authors'] * similarity_authors
+        # weights['numerical'] * similarity_numerical
 )
 
 
@@ -91,8 +91,15 @@ def recommend_books_by_title(title, similarity_matrix, data, top_n=5):
     # Get indices of top-N similar books (excluding the first, itself)
     top_books = sorted_scores[1:top_n + 1]
 
-    # Return book titles
-    return [data.iloc[i[0]]['title'] for i in top_books]
+
+    # Collect recommendations
+    recommendations = []
+    for i in top_books:
+        book_info = data.iloc[i[0]]
+        recommendations.append(f"Title: {book_info['title']}, Author(s): {book_info['authors']}, Genre: {book_info['categories']}")
+
+    # Return recommendations as a list of strings
+    return recommendations
 
 
 # ---------------------------------------------
@@ -108,5 +115,7 @@ top_n = 5  # Number of recommendations
 # Get recommendations
 recommendations = recommend_books_by_title(input_title, final_similarity, data, top_n=top_n)
 
-# Print recommendations
-print(f"Recommendations for '{input_title}': {recommendations}")
+# Print recommendations, each on a new line
+print(f"Recommendations for '{input_title}':\n")
+for recommendation in recommendations:
+    print(recommendation)
