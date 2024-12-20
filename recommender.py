@@ -18,7 +18,7 @@ data['average_rating'] = data['average_rating'].fillna(0)  # Default value for n
 data['ratings_count'] = data['ratings_count'].fillna(0)  # Default value for numerical
 
 # ---------------------------------------------
-# 1. Preprocess Text Fields (TF-IDF Representation)
+# 1. Preprocess Text Fields
 # ---------------------------------------------
 # TF-IDF for 'description'
 tfidf_description = TfidfVectorizer(stop_words='english', max_features=5000)
@@ -28,6 +28,7 @@ description_matrix = tfidf_description.fit_transform(data['description'])
 # Split authors by ';' and binarize them because a book can have multiple authors
 mlb_authors = MultiLabelBinarizer()
 authors_matrix = mlb_authors.fit_transform(data['authors'].str.split(';'))
+
 
 # One-Hot Encoding for 'categories'
 # because a book has only one category
@@ -106,10 +107,10 @@ def recommend_books_by_title(title, similarity_matrix, data, top_n=5):
 # 7. Example Usage
 # ---------------------------------------------
 # Input book title and number of recommendations
-input_title = "The Hobbit, Or, There and Back Again"  # Replace with any book title
+# input_title = "The Hobbit, Or, There and Back Again"  # Replace with any book title
 # input_title = "Data Structures and Algorithms in Java"
 # input_title = "The Hitchhiker's Guide to the Galaxy"
-# input_title = "A Clash of Kings"
+input_title = "The Lexus and the Olive Tree"
 top_n = 5  # Number of recommendations
 
 # Get recommendations
